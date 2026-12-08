@@ -13,7 +13,7 @@
     "cy:regression": "cypress run --spec 'cypress/e2e/regression/**/*.cy.js'",
     "cy:integration": "cypress run --spec 'cypress/e2e/integration/**/*.cy.js'",
     "cy:api": "cypress run --spec 'cypress/e2e/api/**/*.cy.js'",
-    "cy:tag": "cypress run --env grepTags=$TAGS,grepFilterSpecs=true",
+    "cy:tag": "cypress run --expose grepTags=$TAGS",
     "test": "start-server-and-test start:app http://127.0.0.1:3000/api/health cy:run",
     "test:smoke": "start-server-and-test start:app http://127.0.0.1:3000/api/health cy:smoke",
     "test:regression": "start-server-and-test start:app http://127.0.0.1:3000/api/health cy:regression",
@@ -26,10 +26,10 @@
     "express": "^5.1.0"
   },
   "devDependencies": {
-    "@cypress/grep": "^4.1.0",
+    "@cypress/grep": "^7.0.0",
     "@eslint/js": "^9.0.0",
     "ajv": "^8.17.1",
-    "cypress": "^14.5.0",
+    "cypress": "^16.5.0",
     "cypress-mochawesome-reporter": "^3.8.2",
     "eslint": "^9.0.0",
     "eslint-plugin-cypress": "^5.1.0",

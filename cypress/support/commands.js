@@ -1,3 +1,5 @@
+import { USER } from './constants';
+
 /* ---------- selectors ---------- */
 Cypress.Commands.add('getByCy', (value, options) => cy.get(`[data-cy="${value}"]`, options));
 
@@ -11,14 +13,13 @@ Cypress.Commands.add('resetDb', () => {
  * Logs in through the API and caches the session with cy.session(),
  * so UI tests skip the login screen and run much faster.
  */
-Cypress.Commands.add('loginByApi', (username = Cypress.env('username'), password = Cypress.env('password')) => {
+Cypress.Commands.add('loginByApi', (username = USER.username, password = USER.password) => {
   cy.session(
     [username, password],
     () => {
       cy.request('POST', '/api/auth/login', { username, password }).then(({ body }) => {
         window.localStorage.setItem('token', body.token);
         window.localStorage.setItem('user', JSON.stringify(body.user));
-        Cypress.env('token', body.token);
       });
     },
     {
@@ -37,7 +38,7 @@ Cypress.Commands.add('loginByApi', (username = Cypress.env('username'), password
 });
 
 /** Returns a fresh API token (for API-level setup / API specs) */
-Cypress.Commands.add('apiToken', (username = Cypress.env('username'), password = Cypress.env('password')) =>
+Cypress.Commands.add('apiToken', (username = USER.username, password = USER.password) =>
   cy.request('POST', '/api/auth/login', { username, password }).its('body.token'));
 
 /** Generic authenticated API call that never fails the test on 4xx so specs can assert on it */

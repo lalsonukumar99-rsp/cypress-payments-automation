@@ -20,15 +20,15 @@ module.exports = defineConfig({
   e2e: {
     baseUrl: process.env.BASE_URL || 'http://localhost:3000',
     specPattern: 'cypress/e2e/**/*.cy.js',
-    env: {
-      username: 'ach.tester',
-      password: 'Passw0rd!',
+    // Cypress 16: values safe to expose to the browser go in `expose` (Cypress.env was removed)
+    expose: {
       grepFilterSpecs: true,
       grepOmitFiltered: true,
     },
     setupNodeEvents(on, config) {
       require('cypress-mochawesome-reporter/plugin')(on);
-      require('@cypress/grep/src/plugin')(config);
+      const { plugin: cypressGrepPlugin } = require('@cypress/grep/plugin');
+      cypressGrepPlugin(config);
 
       on('task', {
         /**
