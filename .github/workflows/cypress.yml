@@ -1,0 +1,58 @@
+name: Cypress Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 2 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+        env: { CYPRESS_INSTALL_BINARY: 0 }
+      - run: npm run lint
+
+  cypress:
+    name: ${{ matrix.suite }} (${{ matrix.browser }})
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [smoke, regression, integration, api]
+        browser: [chrome]
+        include:
+          - suite: smoke
+            browser: firefox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Run ${{ matrix.suite }} suite
+        uses: cypress-io/github-action@v6
+        with:
+          start: npm run start:app
+          wait-on: 'http://localhost:3000/api/health'
+          browser: ${{ matrix.browser }}
+          spec: cypress/e2e/${{ matrix.suite }}/**/*.cy.js
+      - name: Upload Mochawesome report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.suite }}-${{ matrix.browser }}
+          path: cypress/reports
+          retention-days: 14
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.suite }}-${{ matrix.browser }}
+          path: cypress/screenshots

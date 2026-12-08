@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ACH Pay – Payees</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h2>Add a payee</h2>
+    <div data-cy="alert" class="alert hidden" role="alert"></div>
+    <form data-cy="payee-form" novalidate>
+      <label for="name">Payee name</label>
+      <input id="name" data-cy="payee-name"><div class="field-error" data-cy="error-name"></div>
+      <label for="routing">Routing number (ABA)</label>
+      <input id="routing" data-cy="routing-number" maxlength="9" inputmode="numeric"><div class="field-error" data-cy="error-routingNumber"></div>
+      <label for="account">Account number</label>
+      <input id="account" data-cy="account-number" inputmode="numeric"><div class="field-error" data-cy="error-accountNumber"></div>
+      <label for="type">Account type</label>
+      <select id="type" data-cy="account-type"><option value="CHECKING">Checking</option><option value="SAVINGS">Savings</option></select>
+      <button type="submit" data-cy="payee-submit">Save payee</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Saved payees</h2>
+    <table data-cy="payee-table">
+      <thead><tr><th>Name</th><th>Routing</th><th>Account</th><th>Type</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  renderHeader('payees'); requireLogin();
+  async function loadPayees() {
+    const res = await Api.call('GET', '/api/payees');
+    document.querySelector('[data-cy=payee-table] tbody').innerHTML = res.data.map((p) => `
+      <tr data-cy="payee-row" data-id="${p.id}">
+        <td data-cy="payee-row-name">${p.name}</td><td>${p.routingNumber}</td>
+        <td data-cy="payee-row-account">${p.accountMasked}</td><td>${p.accountType}</td>
+        <td><button class="link" data-cy="payee-delete" onclick="deletePayee(${p.id})">Delete</button></td>
+      </tr>`).join('');
+  }
+  async function deletePayee(id) {
+    clearErrors();
+    const res = await Api.call('DELETE', `/api/payees/${id}`);
+    if (!res.ok) return showAlert('error', res.data.message);
+    showAlert('success', 'Payee deleted');
+    loadPayees();
+  }
+  document.querySelector('[data-cy=payee-form]').addEventListener('submit', async (e) => {
+    e.preventDefault(); clearErrors();
+    const res = await Api.call('POST', '/api/payees', {
+      name: document.querySelector('#name').value,
+      routingNumber: document.querySelector('#routing').value.trim(),
+      accountNumber: document.querySelector('#account').value.trim(),
+      accountType: document.querySelector('#type').value,
+    });
+    if (res.status === 422) return showFieldErrors(res.data.fields);
+    if (!res.ok) return showAlert('error', res.data.message);
+    showAlert('success', `Payee "${res.data.name}" saved`);
+    e.target.reset();
+    loadPayees();
+  });
+  loadPayees();
+</script>
+</body>
+</html>

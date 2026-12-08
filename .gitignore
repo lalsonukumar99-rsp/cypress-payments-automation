@@ -1,0 +1,9 @@
+node_modules/
+app/data/
+cypress/screenshots/
+cypress/videos/
+cypress/reports/
+cypress/downloads/
+.env
+cypress.env.json
+package-lock.json

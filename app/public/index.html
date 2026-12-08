@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ACH Pay – Sign in</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main style="max-width:420px">
+  <div class="card">
+    <h2>Sign in to ACH Pay</h2>
+    <div data-cy="alert" class="alert hidden" role="alert"></div>
+    <form data-cy="login-form" novalidate>
+      <label for="username">Username</label>
+      <input id="username" data-cy="username" autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" data-cy="password" autocomplete="current-password">
+      <button type="submit" data-cy="login-submit">Sign in</button>
+    </form>
+    <p style="font-size:12px;color:#6b7785">Demo user: ach.tester / Passw0rd!</p>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  document.querySelector('[data-cy=login-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const res = await Api.call('POST', '/api/auth/login', {
+      username: document.querySelector('#username').value.trim(),
+      password: document.querySelector('#password').value,
+    });
+    if (!res.ok) return showAlert('error', res.data.message);
+    localStorage.setItem('token', res.data.token);
+    localStorage.setItem('user', JSON.stringify(res.data.user));
+    location.href = '/pay.html';
+  });
+</script>
+</body>
+</html>

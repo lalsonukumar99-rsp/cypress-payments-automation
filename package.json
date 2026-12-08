@@ -1,0 +1,39 @@
+{
+  "name": "cypress-payments-automation",
+  "version": "1.0.0",
+  "description": "Cypress (JavaScript) automation framework for an ACH payments app: UI, API and SQL data validation with smoke, regression and integration suites.",
+  "author": "lalsonukumar99-rsp",
+  "license": "MIT",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start:app": "node --no-warnings app/src/server.js",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:smoke": "cypress run --spec 'cypress/e2e/smoke/**/*.cy.js'",
+    "cy:regression": "cypress run --spec 'cypress/e2e/regression/**/*.cy.js'",
+    "cy:integration": "cypress run --spec 'cypress/e2e/integration/**/*.cy.js'",
+    "cy:api": "cypress run --spec 'cypress/e2e/api/**/*.cy.js'",
+    "cy:tag": "cypress run --env grepTags=$TAGS,grepFilterSpecs=true",
+    "test": "start-server-and-test start:app http://localhost:3000/api/health cy:run",
+    "test:smoke": "start-server-and-test start:app http://localhost:3000/api/health cy:smoke",
+    "test:regression": "start-server-and-test start:app http://localhost:3000/api/health cy:regression",
+    "test:integration": "start-server-and-test start:app http://localhost:3000/api/health cy:integration",
+    "test:api": "start-server-and-test start:app http://localhost:3000/api/health cy:api",
+    "test:firefox": "start-server-and-test start:app http://localhost:3000/api/health 'cypress run --browser firefox'",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@cypress/grep": "^4.1.0",
+    "@eslint/js": "^9.0.0",
+    "ajv": "^8.17.1",
+    "cypress": "^14.5.0",
+    "cypress-mochawesome-reporter": "^3.8.2",
+    "eslint": "^9.0.0",
+    "eslint-plugin-cypress": "^5.1.0",
+    "globals": "^16.0.0",
+    "start-server-and-test": "^2.0.12"
+  }
+}

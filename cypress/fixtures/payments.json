@@ -1,0 +1,9 @@
+{
+  "amountValidation": [
+    { "amount": "0", "error": "Amount must be greater than 0" },
+    { "amount": "-25", "error": "Amount must be greater than 0" },
+    { "amount": "10.999", "error": "Amount can have at most 2 decimal places" },
+    { "amount": "10000.01", "error": "Amount cannot exceed $10,000" }
+  ],
+  "boundaryAmounts": ["0.01", "9999.99", "10000.00"]
+}

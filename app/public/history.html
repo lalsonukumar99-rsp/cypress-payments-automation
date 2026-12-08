@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ACH Pay – History</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h2>Payment history</h2>
+    <div data-cy="alert" class="alert hidden" role="alert"></div>
+    <label for="filter">Filter by status</label>
+    <select id="filter" data-cy="status-filter" style="max-width:220px">
+      <option value="">All</option><option>PENDING</option><option>COMPLETED</option><option>CANCELLED</option><option>RETURNED</option>
+    </select>
+    <p>Total shown: <strong data-cy="total-amount">$0.00</strong></p>
+    <table data-cy="payment-table">
+      <thead><tr><th>Trace #</th><th>Payee</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p data-cy="empty-state" class="hidden">No payments found.</p>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  renderHeader('history'); requireLogin();
+  const $ = (s) => document.querySelector(s);
+  async function load() {
+    const status = $('#filter').value;
+    const res = await Api.call('GET', `/api/payments${status ? `?status=${status}` : ''}`);
+    const rows = res.data;
+    $('[data-cy=payment-table] tbody').innerHTML = rows.map((p) => `
+      <tr data-cy="payment-row" data-id="${p.id}">
+        <td data-cy="row-trace">${p.traceNumber}</td>
+        <td data-cy="row-payee">${p.payeeName}</td>
+        <td data-cy="row-amount">${formatUsd(p.amount)}</td>
+        <td data-cy="row-date">${p.effectiveDate}</td>
+        <td><span class="badge ${p.status}" data-cy="row-status">${p.status}</span>${p.returnCode ? ` <small data-cy="row-return-code">${p.returnCode}</small>` : ''}</td>
+        <td>${p.status === 'PENDING' ? `<button class="link" data-cy="cancel-payment" onclick="cancelPayment(${p.id})">Cancel</button>` : ''}</td>
+      </tr>`).join('');
+    $('[data-cy=empty-state]').classList.toggle('hidden', rows.length > 0);
+    $('[data-cy=total-amount]').textContent = formatUsd(rows.reduce((s, p) => s + p.amount, 0));
+  }
+  async function cancelPayment(id) {
+    const res = await Api.call('POST', `/api/payments/${id}/cancel`);
+    if (!res.ok) return showAlert('error', res.data.message);
+    showAlert('success', `Payment ${res.data.traceNumber} cancelled`);
+    load();
+  }
+  $('#filter').addEventListener('change', load);
+  load();
+</script>
+</body>
+</html>

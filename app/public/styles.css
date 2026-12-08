@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f4f6f9; color: #1d2733; }
+header { background: #0b3d91; color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 18px; margin: 0; }
+nav a { color: #cfe0ff; margin-right: 16px; text-decoration: none; font-weight: 500; }
+nav a.active { color: #fff; text-decoration: underline; }
+main { max-width: 860px; margin: 32px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 24px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+input, select { width: 100%; padding: 9px 10px; border: 1px solid #c5cdd8; border-radius: 6px; font-size: 14px; }
+button { background: #0b3d91; color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font-size: 14px; cursor: pointer; margin-top: 16px; }
+button.secondary { background: #6b7785; }
+button.link { background: none; color: #b3261e; padding: 0; margin: 0; }
+.field-error { color: #b3261e; font-size: 12px; min-height: 14px; }
+.alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; }
+.alert.error { background: #fdecea; color: #8a1c13; }
+.alert.success { background: #e6f4ea; color: #1e6b34; }
+.hidden { display: none; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e9ef; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.badge.PENDING { background: #fff4ce; color: #7a5b00; }
+.badge.COMPLETED { background: #e6f4ea; color: #1e6b34; }
+.badge.CANCELLED { background: #eceff3; color: #4a5562; }
+.badge.RETURNED { background: #fdecea; color: #8a1c13; }

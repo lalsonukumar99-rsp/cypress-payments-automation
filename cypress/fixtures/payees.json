@@ -1,0 +1,20 @@
+{
+  "valid": [
+    { "name": "Acme Rent LLC", "routingNumber": "121000358", "accountNumber": "5551234567", "accountType": "CHECKING", "bank": "Bank of America (CA)" },
+    { "name": "Gas & Electric Co", "routingNumber": "021000021", "accountNumber": "777888999", "accountType": "SAVINGS", "bank": "JPMorgan Chase" }
+  ],
+  "invalidRouting": [
+    { "routingNumber": "123456789", "reason": "fails ABA checksum" },
+    { "routingNumber": "02100002", "reason": "only 8 digits" },
+    { "routingNumber": "02100002A", "reason": "contains a letter" }
+  ],
+  "invalidAccount": [
+    { "accountNumber": "123", "reason": "fewer than 4 digits" },
+    { "accountNumber": "123456789012345678", "reason": "more than 17 digits" },
+    { "accountNumber": "12-3456", "reason": "contains a symbol" }
+  ],
+  "returnScenarios": [
+    { "name": "NSF Account", "routingNumber": "011000015", "accountNumber": "4440001", "returnCode": "R01", "meaning": "Insufficient funds" },
+    { "name": "Closed Account", "routingNumber": "011000015", "accountNumber": "4440003", "returnCode": "R03", "meaning": "No account / unable to locate" }
+  ]
+}

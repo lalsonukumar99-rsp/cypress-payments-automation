@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ACH Pay – Make a payment</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h2>Make an ACH payment</h2>
+    <div data-cy="alert" class="alert hidden" role="alert"></div>
+    <form data-cy="payment-form" novalidate>
+      <label for="payee">Pay to</label>
+      <select id="payee" data-cy="payee-select"><option value="">Select a payee</option></select>
+      <div class="field-error" data-cy="error-payeeId"></div>
+      <label for="amount">Amount (USD)</label>
+      <input id="amount" data-cy="amount" inputmode="decimal" placeholder="0.00"><div class="field-error" data-cy="error-amount"></div>
+      <label for="date">Effective date</label>
+      <input id="date" type="date" data-cy="effective-date"><div class="field-error" data-cy="error-effectiveDate"></div>
+      <label for="memo">Memo (optional)</label>
+      <input id="memo" data-cy="memo" maxlength="100"><div class="field-error" data-cy="error-memo"></div>
+      <button type="button" data-cy="review-payment">Review payment</button>
+    </form>
+
+    <div data-cy="review-panel" class="hidden">
+      <h3>Review</h3>
+      <p>Pay <strong data-cy="review-amount"></strong> to <strong data-cy="review-payee"></strong> on <strong data-cy="review-date"></strong></p>
+      <button data-cy="confirm-payment">Confirm &amp; submit</button>
+      <button class="secondary" data-cy="edit-payment">Edit</button>
+    </div>
+
+    <div data-cy="confirmation" class="hidden">
+      <h3>Payment scheduled</h3>
+      <p>Trace number: <strong data-cy="trace-number"></strong></p>
+      <p>Status: <span data-cy="confirmation-status" class="badge"></span></p>
+      <p>Settles on: <strong data-cy="settlement-date"></strong></p>
+      <a href="/history.html" data-cy="view-history">View payment history</a>
+    </div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+  renderHeader('pay'); requireLogin();
+  const $ = (s) => document.querySelector(s);
+  let confirmDuplicate = false;
+  $('#date').value = new Date().toISOString().slice(0, 10);
+
+  (async () => {
+    const res = await Api.call('GET', '/api/payees');
+    res.data.forEach((p) => $('#payee').insertAdjacentHTML('beforeend', `<option value="${p.id}">${p.name} (${p.accountMasked})</option>`));
+  })();
+
+  $('[data-cy=review-payment]').addEventListener('click', () => {
+    clearErrors();
+    const errors = {};
+    if (!$('#payee').value) errors.payeeId = 'Select a valid payee';
+    if (!(Number($('#amount').value) > 0)) errors.amount = 'Amount must be greater than 0';
+    if (Object.keys(errors).length) return showFieldErrors(errors);
+    $('[data-cy=review-amount]').textContent = formatUsd($('#amount').value);
+    $('[data-cy=review-payee]').textContent = $('#payee').selectedOptions[0].text;
+    $('[data-cy=review-date]').textContent = $('#date').value;
+    $('[data-cy=payment-form]').classList.add('hidden');
+    $('[data-cy=review-panel]').classList.remove('hidden');
+  });
+
+  $('[data-cy=edit-payment]').addEventListener('click', () => {
+    $('[data-cy=review-panel]').classList.add('hidden');
+    $('[data-cy=payment-form]').classList.remove('hidden');
+  });
+
+  $('[data-cy=confirm-payment]').addEventListener('click', async () => {
+    clearErrors();
+    const res = await Api.call('POST', '/api/payments', {
+      payeeId: Number($('#payee').value),
+      amount: $('#amount').value.trim(),
+      effectiveDate: $('#date').value,
+      memo: $('#memo').value,
+      confirmDuplicate,
+    });
+    if (res.status === 409 && res.data.error === 'POSSIBLE_DUPLICATE') {
+      confirmDuplicate = true;
+      return showAlert('error', `${res.data.message}. Click "Confirm & submit" again to send anyway.`);
+    }
+    if (!res.ok) {
+      $('[data-cy=review-panel]').classList.add('hidden');
+      $('[data-cy=payment-form]').classList.remove('hidden');
+      if (res.data.fields) return showFieldErrors(res.data.fields);
+      return showAlert('error', res.data.message);
+    }
+    $('[data-cy=review-panel]').classList.add('hidden');
+    $('[data-cy=confirmation]').classList.remove('hidden');
+    $('[data-cy=trace-number]').textContent = res.data.traceNumber;
+    $('[data-cy=confirmation-status]').textContent = res.data.status;
+    $('[data-cy=confirmation-status]').classList.add(res.data.status);
+    $('[data-cy=settlement-date]').textContent = res.data.effectiveDate;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "payment": {
+    "type": "object",
+    "required": ["id", "payeeId", "payeeName", "amount", "secCode", "effectiveDate", "status", "traceNumber"],
+    "properties": {
+      "id": { "type": "integer" },
+      "payeeId": { "type": "integer" },
+      "payeeName": { "type": "string" },
+      "amount": { "type": "number", "exclusiveMinimum": 0 },
+      "secCode": { "enum": ["PPD", "CCD", "WEB"] },
+      "memo": { "type": ["string", "null"] },
+      "effectiveDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "status": { "enum": ["PENDING", "COMPLETED", "CANCELLED", "RETURNED"] },
+      "returnCode": { "type": ["string", "null"] },
+      "traceNumber": { "type": "string", "pattern": "^\\d{15}$" }
+    }
+  },
+  "payee": {
+    "type": "object",
+    "required": ["id", "name", "routingNumber", "accountMasked", "accountType"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "integer" },
+      "name": { "type": "string" },
+      "routingNumber": { "type": "string", "pattern": "^\\d{9}$" },
+      "accountMasked": { "type": "string", "pattern": "^\\*{4}\\d{4}$" },
+      "accountType": { "enum": ["CHECKING", "SAVINGS"] }
+    }
+  }
+}
