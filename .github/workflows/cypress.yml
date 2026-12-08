@@ -37,14 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
-      - name: Run ${{ matrix.suite }} suite
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm run start:app
-          wait-on: 'http://localhost:3000/api/health'
-          browser: ${{ matrix.browser }}
-          spec: cypress/e2e/${{ matrix.suite }}/**/*.cy.js
+      - name: Run ${{ matrix.suite }} suite (${{ matrix.browser }})
+        run: npx start-server-and-test start:app http://127.0.0.1:3000/api/health "cypress run --browser ${{ matrix.browser }} --spec 'cypress/e2e/${{ matrix.suite }}/**/*.cy.js'"
       - name: Upload Mochawesome report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -19,7 +19,7 @@ pipeline {
       steps {
         script {
           def spec = params.SUITE == 'all' ? '' : "--spec 'cypress/e2e/${params.SUITE}/**/*.cy.js'"
-          sh "npx start-server-and-test start:app http://localhost:3000/api/health \"cypress run --browser ${params.BROWSER} ${spec}\""
+          sh "npx start-server-and-test start:app http://127.0.0.1:3000/api/health \"cypress run --browser ${params.BROWSER} ${spec}\""
         }
       }
     }
