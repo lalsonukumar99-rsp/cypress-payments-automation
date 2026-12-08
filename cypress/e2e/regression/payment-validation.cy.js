@@ -10,7 +10,9 @@ describe('Regression | Payment rules', { tags: ['@regression'] }, () => {
   });
 
   context('client-side validation', () => {
-    beforeEach(() => paymentPage.visit());
+    beforeEach(() => {
+      paymentPage.visit();
+    });
 
     it('requires a payee and a positive amount before review', () => {
       paymentPage.review();

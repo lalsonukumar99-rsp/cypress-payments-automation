@@ -7,7 +7,10 @@ const Api = {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Api.token()}`, ...extraHeaders },
       body: body ? JSON.stringify(body) : undefined,
     });
-    if (res.status === 401 && !url.includes('/auth/login')) { location.href = '/index.html'; return null; }
+    if (res.status === 401 && !url.includes('/auth/login')) {
+      location.href = '/index.html';
+      return new Promise(() => {}); // stop the calling page script while the browser redirects
+    }
     const data = res.status === 204 ? null : await res.json();
     return { status: res.status, ok: res.ok, data };
   },

@@ -52,7 +52,13 @@ describe('Integration | UI → API → Database', { tags: ['@integration'] }, ()
       expect(row.account_hash).to.match(/^[a-f0-9]{64}$/);
       Object.values(row).forEach((value) => expect(String(value)).not.to.eq(accountNumber));
     });
-    cy.request('/api/payees').its('body').should('not.have.property', 'accountNumber');
+    cy.api('GET', '/api/payees').then(({ status, body }) => {
+      expect(status).to.eq(200);
+      body.forEach((payee) => {
+        expect(payee).not.to.have.property('accountNumber');
+        expect(JSON.stringify(payee)).not.to.contain(accountNumber);
+      });
+    });
   });
 
   it('cancelling in the UI updates the DB status and writes an audit entry', () => {
